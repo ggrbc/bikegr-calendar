@@ -106,6 +106,17 @@ test("two Embeds in a 360 px column: no horizontal scroll, data-filters applied,
   await expect(page).toHaveURL(`${HOST}/two.html`);
 });
 
+test("a hidden second Embed does not stop the host URL sync", async ({ page }) => {
+  await page.goto(`${HOST}/two.html`);
+  await waitForContent(page, 0);
+  await waitForContent(page, 1);
+  await page.locator("iframe[data-bikegr-embed]").nth(1).evaluate((el) => (el.style.display = "none"));
+  const rides = page.frameLocator("iframe[data-bikegr-embed] >> nth=0");
+  await rides.getByText("Filter", { exact: true }).click();
+  await rides.getByRole("checkbox", { name: "Thu", exact: true }).check();
+  await expect(page).toHaveURL(`${HOST}/two.html?bgr-day=thu`);
+});
+
 test("the Embed has no Feed line; the site page keeps it", async ({ page }) => {
   await page.goto("/embed/rides");
   await expect(page.getByRole("link", { name: "E2E Tuesday Ride" }).first()).toBeVisible();

@@ -129,8 +129,12 @@
         loads += 1;
         // The first load is the start state: the host URL stays as it is.
         if (loads === 1) return;
-        // With more than one Embed on the page, the host URL cannot hold both: no sync.
-        if (document.querySelectorAll("iframe[data-bikegr-embed]").length === 1) writeHostUrl(data.search);
+        // With more than one Embed on the page, the host URL cannot hold both: no sync. Hidden Embeds do not
+        // count: a Next.js host keeps the page that the rider left in the document, with display: none.
+        var visible = Array.from(document.querySelectorAll("iframe[data-bikegr-embed]")).filter(function (el) {
+          return el.getClientRects().length > 0;
+        });
+        if (visible.length === 1 && visible[0] === iframe) writeHostUrl(data.search);
         // The rider applied a filter low on a long list: show the top of the Embed.
         if (iframe.getBoundingClientRect().top < 0) iframe.scrollIntoView({ block: "start" });
       }
